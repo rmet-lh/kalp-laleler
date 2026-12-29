@@ -165,7 +165,7 @@ shape(o=>o.ellipse(200,458,13,11,0,0,7),grad(188,448,212,470,'#f7dc8c','#8f691b'
 
 const flies=Array.from({length:45},()=>({x:rnd()*W,y:rnd()*H,a:rnd()*6.28,v:.3+rnd()*.8}));
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mosaic=document.createElement('canvas');let done=false,pix=true;
+const mosaic=document.createElement('canvas');let done=false,pix=false;
 function makeMosaic(){
   const C=3,w=Math.ceil(W/C),h=Math.ceil(H/C),t=document.createElement('canvas');t.width=w;t.height=h;
   const q=t.getContext('2d',{willReadFrequently:true});q.drawImage(layer,0,0,w,h);const d=q.getImageData(0,0,w,h).data;
@@ -194,9 +194,11 @@ const $=id=>document.getElementById(id),list=$('list'),btn=$('langs');
 list.innerHTML=L.map(([a,b])=>`<div>${a}: <b dir="auto">${b}</b></div>`).join('');
 btn.onclick=()=>btn.textContent=list.classList.toggle('on')?'Listeyi kapat':'Dilleri göster';
 $('again').onclick=draw;
+$('px').onclick=()=>{pix=!pix;$('px').textContent=pix?'Piksel':'Pürüzsüz'};
 $('open').onclick=()=>$('card').classList.toggle('on');
 for(const id of['to','note']){const el=$(id);try{const v=localStorage.getItem(id);if(v)el.textContent=v}catch(e){}
-  el.oninput=()=>{try{localStorage.setItem(id,el.textContent)}catch(e){}}}
+  el.oninput=()=>{try{localStorage.setItem(id,el.textContent)}catch(e){}}
+}
 </script>
 </body>
 </html>
