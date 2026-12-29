@@ -4,135 +4,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Тюльпаны для ROBIYA ❤️</title>
-<meta name="description" content="Букет цветов для ROBIYA с любовью.">
-
+<title>Для тебя, ROBIYA ❤️</title>
+<meta name="description" content="С любовью для ROBIYA">
 <style>
 :root{
   color-scheme:dark;
   --bg:#061026;
   --ink:#f6e7bd;
   --line:#c9a24b;
-  box-sizing:border-box;
-  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)
 }
-html,body{margin:0;height:100%}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%}
 body{
   background:var(--bg);
   color:var(--ink);
   font:15px Georgia,serif;
   display:flex;
   flex-direction:column;
-  align-items:center
+  align-items:center;
+  overflow:hidden;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)
 }
-canvas{flex:1;min-height:0;width:100%;object-fit:contain}
+canvas{
+  flex:1;
+  min-height:0;
+  width:100%;
+  object-fit:contain
+}
+#bar{
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:5px 4px 10px
+}
 button{
   font:14px Georgia,serif;
   color:var(--ink);
-  background:none;
+  background:#0b1935;
   border:1px solid var(--line);
   border-radius:20px;
-  padding:8px 12px;
-  margin:6px 3px
+  padding:9px 13px;
+  margin:4px 2px;
+  cursor:pointer
 }
+button:active{background:#24365b}
 #list{
   display:none;
   position:fixed;
   inset:0;
   overflow:auto;
   background:var(--bg);
-  padding:calc(20px + env(safe-area-inset-top,0px)) 20px 80px;
+  padding:30px 20px 80px;
   text-align:center;
   line-height:2;
   z-index:5
 }
 #list.on{display:block}
-#bar{position:relative;z-index:2}
+#musicFile{display:none}
 </style>
 </head>
-
 <body>
 
-<canvas id="c" role="img" aria-label="Букет тюльпанов в форме сердца и мишка с открыткой для ROBIYA"></canvas>
+<canvas id="c" aria-label="Букет тюльпанов в форме сердца и плюшевый мишка"></canvas>
 
 <div id="list"></div>
 
 <div id="bar">
-  <button id="again">Перерисовать</button>
-  <button id="px">Пиксельный режим</button>
-  <button id="langs">Показать языки</button>
+  <button id="again">Нарисовать снова</button>
+  <button id="px">Пиксельный вид</button>
+  <button id="langs">Языки</button>
+  <button id="music">♫ Музыка</button>
+  <button id="chooseMusic">Выбрать музыку</button>
+  <input id="musicFile" type="file" accept="audio/*">
 </div>
 
+<audio id="audio" loop></audio>
+
 <script>
-const L=`Türkçe|Seni seviyorum
-Oʻzbekcha|Seni sevaman
-English|I love you
-Français|Je t’aime
-Español|Te quiero
-Deutsch|Ich liebe dich
-Italiano|Ti amo
-Português|Eu te amo
+const L=`Турецкий|Seni seviyorum
+Узбекский|Seni sevaman
+Английский|I love you
+Французский|Je t’aime
+Испанский|Te quiero
+Немецкий|Ich liebe dich
+Итальянский|Ti amo
+Португальский|Eu te amo
 Русский|Я тебя люблю
-日本語|愛してる
-中文|我爱你
-한국어|사랑해
-العربية|أحبك
-فارسی|دوستت دارم
-עברית|אני אוהב אותך
-हिन्दी|मैं तुमसे प्यार करता हूँ
-اردو|میں تم سے پیار کرتا ہوں
-বাংলা|আমি তোমাকে ভালোবাসি
-ਪੰਜਾਬੀ|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
-தமிழ்|நான் உன்னை காதலிக்கிறேன்
-తెలుగు|నేను నిన్ను ప్రేమిస్తున్నాను
-ไทย|ฉันรักคุณ
-Tiếng Việt|Anh yêu em
-Indonesia|Aku cinta kamu
-Melayu|Saya cintakan awak
-Tagalog|Mahal kita
-Nederlands|Ik hou van jou
-Svenska|Jag älskar dig
-Norsk|Jeg elsker deg
-Suomi|Minä rakastan sinua
-Íslenska|Ég elska þig
-Polski|Kocham cię
-Čeština|Miluji tě
-Slovenčina|Ľúbim ťa
-Magyar|Szeretlek
-Română|Te iubesc
-Български|Обичам те
-Српски|Волим те
-Hrvatski|Volim te
-Slovenščina|Ljubim te
-Українська|Я тебе кохаю
-Беларуская|Я цябе кахаю
-Ελληνικά|Σ’ αγαπώ
-Shqip|Të dua
-Lietuvių|Aš tave myliu
-Latviešu|Es tevi mīlu
-Eesti|Ma armastan sind
-Azərbaycanca|Səni sevirəm
-Қазақша|Мен сені жақсы көремін
-Кыргызча|Мен сени сүйөм
-Тоҷикӣ|Ман туро дӯст медорам
-Türkmençe|Men seni söýýärin
-Татарча|Мин сине яратам
-ქართული|მიყვარხარ
-Հայերեն|Ես քեզ սիրում եմ
-Kiswahili|Nakupenda
-Afrikaans|Ek is lief vir jou
-Gaeilge|Is breá liom thú
-Cymraeg|Rwy’n dy garu di
-Català|T’estimo
-Euskara|Maite zaitut
-Latina|Te amo
-Esperanto|Mi amas vin
-Hawaiʻi|Aloha wau iā ʻoe`
-.split('\n').map(x=>x.split('|'));
+Японский|愛してる
+Китайский|我爱你
+Корейский|사랑해
+Арабский|أحبك
+Персидский|دوستت دارم
+Польский|Kocham cię
+Украинский|Я тебе кохаю
+Казахский|Мен сені жақсы көремін
+Кыргызский|Мен сени сүйөм
+Таджикский|Ман туро дӯст медорам
+Грузинский|მიყვარხარ
+Греческий|Σ’ αγαπώ
+Голландский|Ik hou van jou
+Шведский|Jag älskar dig
+Норвежский|Jeg elsker deg
+Финский|Minä rakastan sinua
+Венгерский|Szeretlek
+Румынский|Te iubesc
+Болгарский|Обичам те
+Сербский|Волим те
+Хорватский|Volim te
+Азербайджанский|Səni sevirəm
+Туркменский|Men seni söýýärin
+Татарский|Мин сине яратам
+Армянский|Ես քեզ սիրում եմ
+Индонезийский|Aku cinta kamu
+Африкаанс|Ek is lief vir jou
+Ирландский|Is breá liom thú
+Латынь|Te amo`.split('\n').map(x=>x.split('|'));
 
 const c=document.getElementById('c');
 const g=c.getContext('2d');
-const W=400,H=700,S=3.5;
+const W=400,H=700,S=3;
 
 const layer=document.createElement('canvas');
 const o=layer.getContext('2d');
@@ -140,10 +130,8 @@ const o=layer.getContext('2d');
 c.width=layer.width=W*S;
 c.height=layer.height=H*S;
 
-let ops=[],n=0,k=0,seed=7;
+let ops=[],n=0,seed=7;
 const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const next=()=>L[k++%L.length][1];
-const complex=/[\u0590-\u08ff\u0900-\u0e7f]/;
 
 function put(t,x,y,a,col,size){
   ops.push(()=>{
@@ -151,14 +139,13 @@ function put(t,x,y,a,col,size){
     o.translate(x,y);
     o.rotate(a);
     o.fillStyle=col;
-    o.font=`bold ${size}px Menlo,monospace`;
+    o.font=`bold ${size}px Georgia`;
     o.textBaseline='middle';
     o.fillText(t,0,0);
-    o.restore()
+    o.restore();
   });
 }
 
-/* Bir eğri boyunca yazı */
 function along(f,col,size){
   let len=0,p=f(0);
   const pts=[[...p,0]];
@@ -167,7 +154,7 @@ function along(f,col,size){
     const q=f(i/60);
     len+=Math.hypot(q[0]-p[0],q[1]-p[1]);
     pts.push([...q,len]);
-    p=q
+    p=q;
   }
 
   const at=d=>{
@@ -175,40 +162,27 @@ function along(f,col,size){
     while(i<60&&pts[i][2]<d)i++;
     const a=pts[i-1],b=pts[i];
     const t=(d-a[2])/(b[2]-a[2]||1);
-    return[
+    return [
       a[0]+(b[0]-a[0])*t,
       a[1]+(b[1]-a[1])*t,
       Math.atan2(b[1]-a[1],b[0]-a[0])
-    ]
+    ];
   };
 
-  o.font=`bold ${size}px Menlo,monospace`;
+  o.font=`bold ${size}px Georgia`;
   let d=0;
+  const symbols=[...'Я тебя люблю ♥ '];
 
   while(d<len){
-    const s=next()+' ♥ ';
-    const units=complex.test(s)?[s]:[...s];
-
-    for(const u of units){
-      const w=o.measureText(u).width;
-      if(d+w/2>len)return;
-      const[x,y,a]=at(d);
-      put(u,x,y,a,col,size);
-      d+=w
-    }
+    const u=symbols[Math.floor(d/8)%symbols.length];
+    const w=o.measureText(u).width;
+    if(d+w/2>len)return;
+    const [x,y,a]=at(d);
+    put(u,x,y,a,col,size);
+    d+=w;
   }
 }
 
-function blob(x,y,rx,ry,col){
-  ops.push(()=>{
-    o.fillStyle=col;
-    o.beginPath();
-    o.ellipse(x,y,rx,ry,0,0,7);
-    o.fill()
-  });
-}
-
-/* Boyalı şekiller */
 function shape(path,fill,edge,lines,col,size){
   ops.push(()=>{
     o.save();
@@ -219,7 +193,7 @@ function shape(path,fill,edge,lines,col,size){
     path(o);
     o.fill();
     o.shadowBlur=0;
-    o.clip()
+    o.clip();
   });
 
   lines.forEach(f=>along(f,col,size));
@@ -231,7 +205,7 @@ function shape(path,fill,edge,lines,col,size){
       o.lineWidth=1.1;
       o.beginPath();
       path(o);
-      o.stroke()
+      o.stroke();
     }
   });
 }
@@ -239,7 +213,7 @@ function shape(path,fill,edge,lines,col,size){
 const grad=(x0,y0,x1,y1,...cs)=>o=>{
   const q=o.createLinearGradient(x0,y0,x1,y1);
   cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));
-  return q
+  return q;
 };
 
 const bez=(p,q,r,z)=>s=>[0,1].map(i=>
@@ -249,61 +223,31 @@ const bez=(p,q,r,z)=>s=>[0,1].map(i=>
   s**3*z[i]
 );
 
-function leaf(x,y,a,len,w,light){
-  const c=Math.cos(a),d=Math.sin(a);
+function leaf(x,y,a,len,w){
+  const co=Math.cos(a),si=Math.sin(a);
   const P=(u,v)=>[
-    x+c*u*len-d*v*w,
-    y+d*u*len+c*v*w
+    x+co*u*len-si*v*w,
+    y+si*u*len+co*v*w
   ];
 
   const side=m=>Array.from({length:21},(_,i)=>{
     const u=i/20;
-    return P(
-      u,
-      m*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.9)*(i%2?1:.87)+.25*u*u
-    )
+    return P(u,m*Math.sin(Math.PI*u)+.25*u*u);
   });
 
-  const L1=side(1),L2=side(-1).reverse();
-
-  const path=o=>{
-    [...L1,...L2].forEach(p=>o.lineTo(...p));
-    o.closePath()
-  };
-
-  const tip=P(1,.25);
+  const A=side(1),B=side(-1).reverse();
 
   shape(
-    path,
-    grad(...P(.4,-1),...P(.6,1.2),
-      light?'#63b884':'#3f8f65','#1d5c41','#0a2a1c'
-    ),
+    o=>{
+      [...A,...B].forEach(p=>o.lineTo(...p));
+      o.closePath();
+    },
+    grad(x,y,x+len,y,'#63b884','#1d5c41','#0a2a1c'),
     '#7fcf9e99',
-    [-.55,-.18,.2,.56].map(v=>t=>
-      P(.08+.82*t,v*Math.sin(Math.PI*(.08+.82*t))+.25*t*t)
-    ),
+    [-.4,0,.4].map(v=>t=>P(t,v*Math.sin(Math.PI*t)+.25*t*t)),
     '#a5e6bd88',
-    3.4
+    3
   );
-
-  ops.push(()=>{
-    o.strokeStyle='#b8efca';
-    o.lineWidth=.9;
-    o.beginPath();
-    o.moveTo(x,y);
-    o.quadraticCurveTo(...P(.55,0),...tip);
-
-    for(let u=.2;u<.8;u+=.14){
-      for(const m of[-1,1]){
-        o.moveTo(...P(u,.25*u*u));
-        o.quadraticCurveTo(
-          ...P(u+.1,m*.3+.25*u*u),
-          ...P(u+.18,m*.65*Math.sin(Math.PI*u)+.25*u*u)
-        )
-      }
-    }
-    o.stroke()
-  });
 }
 
 function tulip(x,y,r,pink){
@@ -320,31 +264,32 @@ function tulip(x,y,r,pink){
     [-.34,-.9,.7],
     [.34,-.9,.7]
   ]){
-    const L=bez(P(0,.85),P(dx-w*1.2,.7),P(dx-w*.8,tip*.55),P(dx*1.15,tip));
-    const R=bez(P(0,.85),P(dx+w*1.2,.7),P(dx+w*.8,tip*.55),P(dx*1.15,tip));
+    const A=bez(P(0,.85),P(dx-w*1.2,.7),P(dx-w*.8,tip*.55),P(dx*1.15,tip));
+    const B=bez(P(0,.85),P(dx+w*1.2,.7),P(dx+w*.8,tip*.55),P(dx*1.15,tip));
 
     shape(
       o=>{
-        for(let i=0;i<=16;i++)o.lineTo(...L(i/16));
-        for(let i=16;i>=0;i--)o.lineTo(...R(i/16));
-        o.closePath()
+        o.moveTo(...A(0));
+        for(let i=1;i<=16;i++)o.lineTo(...A(i/16));
+        for(let i=16;i>=0;i--)o.lineTo(...B(i/16));
+        o.closePath();
       },
       grad(...P(dx,.85),...P(dx,tip),...tone),
       pink?'#ffc2dfbb':'#fffc',
-      [.1,.26,.42,.58,.74,.9].map(k=>t=>{
-        const a=L(t),b=R(t);
-        return[
+      [.2,.4,.6,.8].map(k=>t=>{
+        const a=A(t),b=B(t);
+        return [
           a[0]+(b[0]-a[0])*k,
           a[1]+(b[1]-a[1])*k
-        ]
+        ];
       }),
       pink?'#ffd9ebcc':'#6d4a78cc',
-      3.7
-    )
+      3
+    );
   }
 }
 
-/* Kalp şekli */
+/* Сердце из тюльпанов */
 const heart=(t,k)=>[
   200+k*9.6*16*Math.sin(t)**3,
   218-k*9.6*(
@@ -358,28 +303,35 @@ const heart=(t,k)=>[
 const spots=[];
 
 [[1,18],[.66,11],[.33,6]].forEach(([k,num])=>{
-  for(let i=0;i<num;i++)
-    spots.push([...heart((i+.5)/num*6.283,k),k>.9||k<.4])
+  for(let i=0;i<num;i++){
+    spots.push([
+      ...heart((i+.5)/num*6.283,k),
+      k>.9||k<.4
+    ]);
+  }
 });
 
 spots.push([200,205,false]);
 spots.sort((a,b)=>a[1]-b[1]);
 
-for(const [x,y] of spots)
+for(const [x,y] of spots){
   along(bez([200,452],[200,400],[x,y+90],[x,y+14]),'#4fae85',4);
+}
 
 for(const [x,y,a] of [
   [180,400,-2.5],
   [220,400,-.65],
   [190,385,-2],
   [212,385,-1.15]
-])
-  leaf(x,y,a,85,17,1);
+]){
+  leaf(x,y,a,85,17);
+}
 
-for(const [x,y,pink] of spots)
+for(const [x,y,pink] of spots){
   tulip(x,y,24,pink);
+}
 
-/* Lacivert kurdele */
+/* Золотая лента */
 for(const m of[-1,1]){
   const X=v=>200+m*v;
 
@@ -389,7 +341,7 @@ for(const m of[-1,1]){
       o.quadraticCurveTo(X(45),375,X(-14),368);
       o.lineTo(X(-10),465);
       o.lineTo(X(22),465);
-      o.closePath()
+      o.closePath();
     },
     grad(X(125),300,X(0),465,'#31508f','#1a2c57','#0d1833'),
     '#c9a24b',
@@ -405,7 +357,7 @@ for(const m of[-1,1]){
     o=>{
       o.moveTo(200,455);
       o.bezierCurveTo(X(50),405,X(105),430,X(78),465);
-      o.bezierCurveTo(X(65),488,X(30),475,200,462)
+      o.bezierCurveTo(X(65),488,X(30),475,200,462);
     },
     grad(X(0),420,X(90),480,'#f7dc8c','#a67c24','#e9c766'),
     '#fff0b8',
@@ -421,7 +373,7 @@ for(const m of[-1,1]){
       o.lineTo(X(46),567);
       o.lineTo(X(60),576);
       o.quadraticCurveTo(X(52),500,X(10),455);
-      o.closePath()
+      o.closePath();
     },
     grad(200,455,X(60),580,'#f7dc8c','#a67c24'),
     '#fff0b8',
@@ -445,12 +397,10 @@ shape(
   3.8
 );
 
-/* Ayıcık ve parlayan kart - gönderdiğin tasarım */
-
+/* Мишка с открыткой — сохранён оригинальный дизайн */
 function drawBearCard(){
   g.save();
 
-  // Ayıcığın gövdesi
   const fur=g.createRadialGradient(185,635,3,200,665,55);
   fur.addColorStop(0,'#fff8ef');
   fur.addColorStop(.65,'#f3d5d9');
@@ -458,18 +408,19 @@ function drawBearCard(){
 
   g.fillStyle=fur;
 
+  // Тело
   g.beginPath();
   g.ellipse(200,666,36,36,0,0,Math.PI*2);
   g.fill();
 
-  // Ayaklar
+  // Ноги
   g.fillStyle='#e9b9c8';
   g.beginPath();
   g.ellipse(179,690,15,9,0,0,Math.PI*2);
   g.ellipse(221,690,15,9,0,0,Math.PI*2);
   g.fill();
 
-  // Kollar
+  // Руки
   g.strokeStyle='#eac0cc';
   g.lineWidth=15;
   g.lineCap='round';
@@ -481,7 +432,7 @@ function drawBearCard(){
   g.quadraticCurveTo(249,642,268,655);
   g.stroke();
 
-  // Kulaklar
+  // Уши
   g.fillStyle='#eac0cc';
   g.beginPath();
   g.arc(177,612,13,0,Math.PI*2);
@@ -494,32 +445,33 @@ function drawBearCard(){
   g.arc(223,612,7,0,Math.PI*2);
   g.fill();
 
-  // Baş
+  // Голова
   g.fillStyle=fur;
   g.beginPath();
   g.arc(200,625,29,0,Math.PI*2);
   g.fill();
 
-  // Yanaklar
+  // Щёки
   g.fillStyle='#eaa1b5';
   g.beginPath();
   g.arc(183,632,5,0,Math.PI*2);
   g.arc(217,632,5,0,Math.PI*2);
   g.fill();
 
-  // Gözler
+  // Глаза
   g.fillStyle='#533849';
   g.beginPath();
   g.arc(190,620,2.4,0,Math.PI*2);
   g.arc(210,620,2.4,0,Math.PI*2);
   g.fill();
 
-  // Burun ve ağız
+  // Нос
   g.fillStyle='#9d6077';
   g.beginPath();
   g.ellipse(200,629,5,3.5,0,0,Math.PI*2);
   g.fill();
 
+  // Рот
   g.strokeStyle='#9d6077';
   g.lineWidth=1.3;
   g.beginPath();
@@ -530,7 +482,7 @@ function drawBearCard(){
   g.quadraticCurveTo(205,639,208,635);
   g.stroke();
 
-  // Kart
+  // Открытка
   g.shadowColor='#ffd98b';
   g.shadowBlur=18;
   g.fillStyle='#fff0df';
@@ -542,7 +494,7 @@ function drawBearCard(){
   g.fill();
   g.stroke();
 
-  // Kartın iç süsleri
+  // Украшение открытки
   g.shadowBlur=0;
   g.strokeStyle='#e7c58b';
   g.lineWidth=1;
@@ -553,7 +505,7 @@ function drawBearCard(){
   g.lineTo(276,680);
   g.stroke();
 
-  // Parlayan yazı
+  // Надпись
   g.textAlign='center';
   g.textBaseline='middle';
 
@@ -569,7 +521,7 @@ function drawBearCard(){
   g.fillStyle='#9a672b';
   g.fillText('ROBIYA ♥',200,675);
 
-  // Ayıcığın kartı tutan patileri
+  // Лапки держат открытку
   g.shadowBlur=0;
   g.fillStyle='#eac0cc';
 
@@ -578,7 +530,6 @@ function drawBearCard(){
   g.ellipse(274,661,9,8,.3,0,Math.PI*2);
   g.fill();
 
-  // Patilerde küçük pembe detaylar
   g.fillStyle='#bd8094';
   g.beginPath();
   g.arc(126,661,2,0,Math.PI*2);
@@ -588,7 +539,7 @@ function drawBearCard(){
   g.restore();
 }
 
-/* Ateş böcekleri */
+/* Светлячки */
 const flies=Array.from({length:45},()=>({
   x:rnd()*W,
   y:rnd()*H,
@@ -616,17 +567,11 @@ function makeMosaic(){
 
   const m=mosaic.getContext('2d');
   m.scale(S,S);
-  m.font='bold 3px Menlo,monospace';
+  m.font='bold 3px Georgia';
   m.textAlign='center';
   m.textBaseline='middle';
 
-  const text=[...L.slice(0,9)
-    .map(x=>x[1])
-    .filter(x=>!complex.test(x))
-    .join('♥')
-    .replace(/ /g,'')
-  ];
-
+  const chars=[...'ЯЛЮБЛЮROBIYA♥'];
   let i=0;
 
   for(let y=0;y<h;y++){
@@ -634,13 +579,12 @@ function makeMosaic(){
       const p=(y*w+x)*4;
       if(d[p+3]<60)continue;
 
-      const [r,g2,b]=[d[p],d[p+1],d[p+2]];
-
-      m.fillStyle=`rgb(${r},${g2},${b})`;
+      const [r,gg,b]=[d[p],d[p+1],d[p+2]];
+      m.fillStyle=`rgb(${r},${gg},${b})`;
       m.fillRect(x*C,y*C,C-.25,C-.25);
 
       m.fillStyle='rgba(255,255,255,.55)';
-      m.fillText(text[i++%text.length],x*C+C/2,y*C+C/2);
+      m.fillText(chars[i++%chars.length],x*C+C/2,y*C+C/2);
     }
   }
 }
@@ -648,6 +592,7 @@ function makeMosaic(){
 function draw(){
   done=false;
   layer.width=W*S;
+  layer.height=H*S;
   o.setTransform(S,0,0,S,0,0);
   n=0;
 }
@@ -677,10 +622,8 @@ function frame(t){
 
   g.drawImage(done&&pix?mosaic:layer,0,0,W,H);
 
-  // Ayıcık ve kart
   drawBearCard();
 
-  // Ateş böcekleri
   g.shadowColor='#ffd86b';
   g.shadowBlur=14;
 
@@ -692,9 +635,7 @@ function frame(t){
     g.arc(
       f.x+Math.sin(T+f.a)*16,
       f.y+Math.cos(T*.7+f.a)*12,
-      1.7,
-      0,
-      7
+      1.7,0,7
     );
     g.fill();
   }
@@ -706,28 +647,58 @@ function frame(t){
 draw();
 requestAnimationFrame(frame);
 
-/* Butonlar */
+/* Кнопки */
 const $=id=>document.getElementById(id);
 const list=$('list');
-const btn=$('langs');
 
 list.innerHTML=L.map(([a,b])=>
   `<div>${a}: <b dir="auto">${b}</b></div>`
 ).join('');
 
-btn.onclick=()=>{
-  btn.textContent=list.classList.toggle('on')
-    ?'Скрыть языки'
-    :'Показать языки';
+$('langs').onclick=()=>{
+  const open=list.classList.toggle('on');
+  $('langs').textContent=open?'Скрыть языки':'Языки';
 };
 
 $('again').onclick=draw;
 
 $('px').onclick=()=>{
   pix=!pix;
-  $('px').textContent=pix
-    ?'Обычный режим'
-    :'Пиксельный режим';
+  $('px').textContent=pix?'Обычный вид':'Пиксельный вид';
+};
+
+/* Музыка */
+const audio=$('audio');
+const musicFile=$('musicFile');
+
+$('chooseMusic').onclick=()=>musicFile.click();
+
+musicFile.onchange=()=>{
+  const file=musicFile.files[0];
+  if(!file)return;
+
+  audio.src=URL.createObjectURL(file);
+  audio.load();
+  audio.play().then(()=>{
+    $('music').textContent='♫ Пауза';
+  }).catch(()=>{
+    $('music').textContent='♫ Включить музыку';
+  });
+};
+
+$('music').onclick=()=>{
+  if(!audio.src){
+    musicFile.click();
+    return;
+  }
+
+  if(audio.paused){
+    audio.play();
+    $('music').textContent='♫ Пауза';
+  }else{
+    audio.pause();
+    $('music').textContent='♫ Музыка';
+  }
 };
 </script>
 </body>
