@@ -176,7 +176,6 @@ function put(t,x,y,a,col,size){
   });
 }
 
-/* Bir eğri boyunca yazı */
 function along(f,col,size){
   let len=0,p=f(0);
   const pts=[[...p,0]];
@@ -226,7 +225,6 @@ function blob(x,y,rx,ry,col){
   });
 }
 
-/* Boyalı şekiller */
 function shape(path,fill,edge,lines,col,size){
   ops.push(()=>{
     o.save();
@@ -362,7 +360,6 @@ function tulip(x,y,r,pink){
   }
 }
 
-/* Kalp şekli */
 const heart=(t,k)=>[
   200+k*9.6*16*Math.sin(t)**3,
   218-k*9.6*(
@@ -397,7 +394,6 @@ for(const [x,y,a] of [
 for(const [x,y,pink] of spots)
   tulip(x,y,24,pink);
 
-/* Lacivert kurdele */
 for(const m of[-1,1]){
   const X=v=>200+m*v;
 
@@ -463,7 +459,7 @@ shape(
   3.8
 );
 
-/* Ayıcık ve parlayan kart */
+/* Медвежонок и открытка */
 function drawBearCard(){
   g.save();
 
@@ -473,7 +469,6 @@ function drawBearCard(){
   fur.addColorStop(1,'#c88b9e');
 
   g.fillStyle=fur;
-
   g.beginPath();
   g.ellipse(200,666,36,36,0,0,Math.PI*2);
   g.fill();
@@ -487,7 +482,6 @@ function drawBearCard(){
   g.strokeStyle='#eac0cc';
   g.lineWidth=15;
   g.lineCap='round';
-
   g.beginPath();
   g.moveTo(176,653);
   g.quadraticCurveTo(151,642,132,655);
@@ -539,7 +533,6 @@ function drawBearCard(){
   g.quadraticCurveTo(205,639,208,635);
   g.stroke();
 
-  // Открытка
   g.shadowColor='#ffd98b';
   g.shadowBlur=18;
   g.fillStyle='#fff0df';
@@ -561,7 +554,6 @@ function drawBearCard(){
   g.lineTo(276,680);
   g.stroke();
 
-  // Надпись
   g.textAlign='center';
   g.textBaseline='middle';
 
@@ -577,10 +569,8 @@ function drawBearCard(){
   g.fillStyle='#9a672b';
   g.fillText('ROBIYA ♥',200,675);
 
-  // Лапки
   g.shadowBlur=0;
   g.fillStyle='#eac0cc';
-
   g.beginPath();
   g.ellipse(126,661,9,8,-.3,0,Math.PI*2);
   g.ellipse(274,661,9,8,.3,0,Math.PI*2);
@@ -595,7 +585,6 @@ function drawBearCard(){
   g.restore();
 }
 
-/* Светлячки */
 const flies=Array.from({length:45},()=>({
   x:rnd()*W,
   y:rnd()*H,
@@ -735,8 +724,8 @@ $('px').onclick=()=>{
     :'Пиксельный режим';
 };
 
-/* Музыка: одно нажатие — включить,
-   следующее нажатие — остановить */
+/* Музыка: первое нажатие — включить,
+   второе нажатие — остановить */
 
 const music=$('music');
 const musicBtn=$('musicBtn');
@@ -747,7 +736,8 @@ musicBtn.onclick=async()=>{
       await music.play();
       musicBtn.textContent='Выключить музыку ♫';
     }catch(error){
-      musicBtn.textContent='Файл music.mp3 не найден';
+      console.error(error);
+      musicBtn.textContent='Не удалось включить музыку';
     }
   }else{
     music.pause();
@@ -756,10 +746,9 @@ musicBtn.onclick=async()=>{
   }
 };
 
-music.onended=()=>{
-  musicBtn.textContent='Включить музыку ♫';
-};
+music.addEventListener('error',()=>{
+  musicBtn.textContent='Музыкальный файл не найден';
+});
 </script>
 </body>
 </html>
-
