@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kalp laleler</title>
+<title>Тюльпаны в форме сердца</title>
 <meta name="claude:search" content="A heart-shaped bunch of pink and white tulips drawn from I love you in many languages, on a night-blue sky with fireflies. A card can be opened and filled with a name and a note.">
 <style>
 :root{color-scheme:dark;--bg:#061026;--ink:#f6e7bd;--line:#c9a24b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -18,10 +18,10 @@ button{font:14px Georgia,serif;color:var(--ink);background:none;border:1px solid
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Birçok dilde seni seviyorum yazılarından oluşan gül buketi"></canvas>
+<canvas id="c" role="img" aria-label="Букет тюльпанов в форме сердца из слов «Я тебя люблю» на разных языках"></canvas>
 <div id="list"></div>
-<div id="card"><div id="to" contenteditable="true" aria-label="İsim">İsim yaz</div><div id="note" contenteditable="true" aria-label="Not">Bu laleler hiç solmayacak.</div></div>
-<div id="bar"><button id="again">Tekrar çiz</button><button id="open">Kart</button><button id="px">Piksel</button><button id="langs">Dilleri göster</button></div>
+<div id="card"><div id="to" contenteditable="true" aria-label="Имя">Введите имя</div><div id="note" contenteditable="true" aria-label="Записка">Эти тюльпаны никогда не завянут.</div></div>
+<div id="bar"><button id="again">Перерисовать</button><button id="open">Открытка</button><button id="px">Гладкий режим</button><button id="langs">Показать языки</button></div>
 <script>
 const L=`Türkçe|Seni seviyorum
 Oʻzbekcha|Seni sevaman
@@ -192,9 +192,9 @@ function frame(t){
 draw();requestAnimationFrame(frame);
 const $=id=>document.getElementById(id),list=$('list'),btn=$('langs');
 list.innerHTML=L.map(([a,b])=>`<div>${a}: <b dir="auto">${b}</b></div>`).join('');
-btn.onclick=()=>btn.textContent=list.classList.toggle('on')?'Listeyi kapat':'Dilleri göster';
+btn.onclick=()=>btn.textContent=list.classList.toggle('on')?'Скрыть список':'Показать языки';
 $('again').onclick=draw;
-$('px').onclick=()=>{pix=!pix;$('px').textContent=pix?'Piksel':'Pürüzsüz'};
+$('px').onclick=()=>{pix=!pix;$('px').textContent=pix?'Пиксельный режим':'Гладкий режим'};
 $('open').onclick=()=>$('card').classList.toggle('on');
 for(const id of['to','note']){const el=$(id);try{const v=localStorage.getItem(id);if(v)el.textContent=v}catch(e){}
   el.oninput=()=>{try{localStorage.setItem(id,el.textContent)}catch(e){}}
