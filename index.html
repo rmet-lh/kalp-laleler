@@ -4,7 +4,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Тюльпаны для ROBIYA</title>
+<title>Тюльпаны для ROBIYA ❤️</title>
+<meta name="description" content="Букет цветов для ROBIYA с любовью.">
+
 <style>
 :root{
   color-scheme:dark;
@@ -12,8 +14,8 @@
   --ink:#f6e7bd;
   --line:#c9a24b;
   box-sizing:border-box;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)
 }
-*{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{
   background:var(--bg);
@@ -21,66 +23,45 @@ body{
   font:15px Georgia,serif;
   display:flex;
   flex-direction:column;
-  align-items:center;
-  overflow:hidden;
+  align-items:center
 }
-canvas{
-  flex:1;
-  min-height:0;
-  width:100%;
-  object-fit:contain;
-}
+canvas{flex:1;min-height:0;width:100%;object-fit:contain}
 button{
   font:14px Georgia,serif;
   color:var(--ink);
-  background:#09152b;
+  background:none;
   border:1px solid var(--line);
   border-radius:20px;
   padding:8px 12px;
-  margin:5px 3px;
-  cursor:pointer;
-}
-button:hover{
-  background:#182746;
-  box-shadow:0 0 12px #c9a24b66;
+  margin:6px 3px
 }
 #list{
   display:none;
   position:fixed;
   inset:0;
-  z-index:5;
   overflow:auto;
   background:var(--bg);
   padding:calc(20px + env(safe-area-inset-top,0px)) 20px 80px;
   text-align:center;
   line-height:2;
+  z-index:5
 }
 #list.on{display:block}
-#bar{
-  position:relative;
-  z-index:6;
-  text-align:center;
-  padding-bottom:5px;
-}
+#bar{position:relative;z-index:2}
 </style>
 </head>
 
 <body>
 
-<canvas id="c" role="img" aria-label="Букет тюльпанов в форме сердца"></canvas>
+<canvas id="c" role="img" aria-label="Букет тюльпанов в форме сердца и мишка с открыткой для ROBIYA"></canvas>
 
 <div id="list"></div>
 
 <div id="bar">
   <button id="again">Перерисовать</button>
-  <button id="px">Гладкий режим</button>
+  <button id="px">Пиксельный режим</button>
   <button id="langs">Показать языки</button>
-  <button id="musicBtn">Включить музыку</button>
 </div>
-
-<audio id="music" loop>
-  <source src="music.mp3" type="audio/mpeg">
-</audio>
 
 <script>
 const L=`Türkçe|Seni seviyorum
@@ -173,10 +154,11 @@ function put(t,x,y,a,col,size){
     o.font=`bold ${size}px Menlo,monospace`;
     o.textBaseline='middle';
     o.fillText(t,0,0);
-    o.restore();
+    o.restore()
   });
 }
 
+/* Bir eğri boyunca yazı */
 function along(f,col,size){
   let len=0,p=f(0);
   const pts=[[...p,0]];
@@ -185,7 +167,7 @@ function along(f,col,size){
     const q=f(i/60);
     len+=Math.hypot(q[0]-p[0],q[1]-p[1]);
     pts.push([...q,len]);
-    p=q;
+    p=q
   }
 
   const at=d=>{
@@ -193,11 +175,11 @@ function along(f,col,size){
     while(i<60&&pts[i][2]<d)i++;
     const a=pts[i-1],b=pts[i];
     const t=(d-a[2])/(b[2]-a[2]||1);
-    return [
+    return[
       a[0]+(b[0]-a[0])*t,
       a[1]+(b[1]-a[1])*t,
       Math.atan2(b[1]-a[1],b[0]-a[0])
-    ];
+    ]
   };
 
   o.font=`bold ${size}px Menlo,monospace`;
@@ -210,13 +192,23 @@ function along(f,col,size){
     for(const u of units){
       const w=o.measureText(u).width;
       if(d+w/2>len)return;
-      const [x,y,a]=at(d);
+      const[x,y,a]=at(d);
       put(u,x,y,a,col,size);
-      d+=w;
+      d+=w
     }
   }
 }
 
+function blob(x,y,rx,ry,col){
+  ops.push(()=>{
+    o.fillStyle=col;
+    o.beginPath();
+    o.ellipse(x,y,rx,ry,0,0,7);
+    o.fill()
+  });
+}
+
+/* Boyalı şekiller */
 function shape(path,fill,edge,lines,col,size){
   ops.push(()=>{
     o.save();
@@ -227,7 +219,7 @@ function shape(path,fill,edge,lines,col,size){
     path(o);
     o.fill();
     o.shadowBlur=0;
-    o.clip();
+    o.clip()
   });
 
   lines.forEach(f=>along(f,col,size));
@@ -239,7 +231,7 @@ function shape(path,fill,edge,lines,col,size){
       o.lineWidth=1.1;
       o.beginPath();
       path(o);
-      o.stroke();
+      o.stroke()
     }
   });
 }
@@ -247,13 +239,15 @@ function shape(path,fill,edge,lines,col,size){
 const grad=(x0,y0,x1,y1,...cs)=>o=>{
   const q=o.createLinearGradient(x0,y0,x1,y1);
   cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));
-  return q;
+  return q
 };
 
-const bez=(p,q,r,z)=>s=>[
-  (1-s)**3*p[0]+3*(1-s)**2*s*q[0]+3*(1-s)*s*s*r[0]+s**3*z[0],
-  (1-s)**3*p[1]+3*(1-s)**2*s*q[1]+3*(1-s)*s*s*r[1]+s**3*z[1]
-];
+const bez=(p,q,r,z)=>s=>[0,1].map(i=>
+  (1-s)**3*p[i]+
+  3*(1-s)**2*s*q[i]+
+  3*(1-s)*s*s*r[i]+
+  s**3*z[i]
+);
 
 function leaf(x,y,a,len,w,light){
   const c=Math.cos(a),d=Math.sin(a);
@@ -267,13 +261,14 @@ function leaf(x,y,a,len,w,light){
     return P(
       u,
       m*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.9)*(i%2?1:.87)+.25*u*u
-    );
+    )
   });
 
   const L1=side(1),L2=side(-1).reverse();
+
   const path=o=>{
     [...L1,...L2].forEach(p=>o.lineTo(...p));
-    o.closePath();
+    o.closePath()
   };
 
   const tip=P(1,.25);
@@ -281,7 +276,8 @@ function leaf(x,y,a,len,w,light){
   shape(
     path,
     grad(...P(.4,-1),...P(.6,1.2),
-      light?'#63b884':'#3f8f65','#1d5c41','#0a2a1c'),
+      light?'#63b884':'#3f8f65','#1d5c41','#0a2a1c'
+    ),
     '#7fcf9e99',
     [-.55,-.18,.2,.56].map(v=>t=>
       P(.08+.82*t,v*Math.sin(Math.PI*(.08+.82*t))+.25*t*t)
@@ -303,10 +299,10 @@ function leaf(x,y,a,len,w,light){
         o.quadraticCurveTo(
           ...P(u+.1,m*.3+.25*u*u),
           ...P(u+.18,m*.65*Math.sin(Math.PI*u)+.25*u*u)
-        );
+        )
       }
     }
-    o.stroke();
+    o.stroke()
   });
 }
 
@@ -324,88 +320,66 @@ function tulip(x,y,r,pink){
     [-.34,-.9,.7],
     [.34,-.9,.7]
   ]){
-    const L=bez(
-      P(0,.85),
-      P(dx-w*1.2,.7),
-      P(dx-w*.8,tip*.55),
-      P(dx*1.15,tip)
-    );
-
-    const R=bez(
-      P(0,.85),
-      P(dx+w*1.2,.7),
-      P(dx+w*.8,tip*.55),
-      P(dx*1.15,tip)
-    );
+    const L=bez(P(0,.85),P(dx-w*1.2,.7),P(dx-w*.8,tip*.55),P(dx*1.15,tip));
+    const R=bez(P(0,.85),P(dx+w*1.2,.7),P(dx+w*.8,tip*.55),P(dx*1.15,tip));
 
     shape(
       o=>{
         for(let i=0;i<=16;i++)o.lineTo(...L(i/16));
         for(let i=16;i>=0;i--)o.lineTo(...R(i/16));
-        o.closePath();
+        o.closePath()
       },
       grad(...P(dx,.85),...P(dx,tip),...tone),
       pink?'#ffc2dfbb':'#fffc',
       [.1,.26,.42,.58,.74,.9].map(k=>t=>{
         const a=L(t),b=R(t);
-        return [
+        return[
           a[0]+(b[0]-a[0])*k,
           a[1]+(b[1]-a[1])*k
-        ];
+        ]
       }),
       pink?'#ffd9ebcc':'#6d4a78cc',
       3.7
-    );
+    )
   }
 }
 
-/* Сердце из тюльпанов */
-
+/* Kalp şekli */
 const heart=(t,k)=>[
   200+k*9.6*16*Math.sin(t)**3,
   218-k*9.6*(
-    13*Math.cos(t)-5*Math.cos(2*t)
-    -2*Math.cos(3*t)-Math.cos(4*t)
+    13*Math.cos(t)-
+    5*Math.cos(2*t)-
+    2*Math.cos(3*t)-
+    Math.cos(4*t)
   )
 ];
 
 const spots=[];
 
 [[1,18],[.66,11],[.33,6]].forEach(([k,num])=>{
-  for(let i=0;i<num;i++){
-    spots.push([
-      ...heart((i+.5)/num*6.283,k),
-      k>.9||k<.4
-    ]);
-  }
+  for(let i=0;i<num;i++)
+    spots.push([...heart((i+.5)/num*6.283,k),k>.9||k<.4])
 });
 
 spots.push([200,205,false]);
 spots.sort((a,b)=>a[1]-b[1]);
 
-for(const [x,y] of spots){
-  along(
-    bez([200,452],[200,400],[x,y+90],[x,y+14]),
-    '#4fae85',
-    4
-  );
-}
+for(const [x,y] of spots)
+  along(bez([200,452],[200,400],[x,y+90],[x,y+14]),'#4fae85',4);
 
 for(const [x,y,a] of [
   [180,400,-2.5],
   [220,400,-.65],
   [190,385,-2],
   [212,385,-1.15]
-]){
+])
   leaf(x,y,a,85,17,1);
-}
 
-for(const [x,y,pink] of spots){
+for(const [x,y,pink] of spots)
   tulip(x,y,24,pink);
-}
 
-/* Ленты букета */
-
+/* Lacivert kurdele */
 for(const m of[-1,1]){
   const X=v=>200+m*v;
 
@@ -415,7 +389,7 @@ for(const m of[-1,1]){
       o.quadraticCurveTo(X(45),375,X(-14),368);
       o.lineTo(X(-10),465);
       o.lineTo(X(22),465);
-      o.closePath();
+      o.closePath()
     },
     grad(X(125),300,X(0),465,'#31508f','#1a2c57','#0d1833'),
     '#c9a24b',
@@ -431,7 +405,7 @@ for(const m of[-1,1]){
     o=>{
       o.moveTo(200,455);
       o.bezierCurveTo(X(50),405,X(105),430,X(78),465);
-      o.bezierCurveTo(X(65),488,X(30),475,200,462);
+      o.bezierCurveTo(X(65),488,X(30),475,200,462)
     },
     grad(X(0),420,X(90),480,'#f7dc8c','#a67c24','#e9c766'),
     '#fff0b8',
@@ -447,7 +421,7 @@ for(const m of[-1,1]){
       o.lineTo(X(46),567);
       o.lineTo(X(60),576);
       o.quadraticCurveTo(X(52),500,X(10),455);
-      o.closePath();
+      o.closePath()
     },
     grad(200,455,X(60),580,'#f7dc8c','#a67c24'),
     '#fff0b8',
@@ -471,154 +445,150 @@ shape(
   3.8
 );
 
-/* Медвежонок с открыткой */
+/* Ayıcık ve parlayan kart - gönderdiğin tasarım */
 
-function drawBearCard(t){
-  const bob=Math.sin(t/650)*2;
-  const x=200;
-  const y=625+bob;
-
+function drawBearCard(){
   g.save();
 
-  /* Тень */
-  g.fillStyle='#0008';
+  // Ayıcığın gövdesi
+  const fur=g.createRadialGradient(185,635,3,200,665,55);
+  fur.addColorStop(0,'#fff8ef');
+  fur.addColorStop(.65,'#f3d5d9');
+  fur.addColorStop(1,'#c88b9e');
+
+  g.fillStyle=fur;
+
   g.beginPath();
-  g.ellipse(x,y+52,75,9,0,0,Math.PI*2);
+  g.ellipse(200,666,36,36,0,0,Math.PI*2);
   g.fill();
 
-  /* Уши */
-  for(const dx of[-35,35]){
-    g.fillStyle='#8b573e';
-    g.beginPath();
-    g.arc(x+dx,y-66,20,0,Math.PI*2);
-    g.fill();
-
-    g.fillStyle='#d99b82';
-    g.beginPath();
-    g.arc(x+dx,y-66,11,0,Math.PI*2);
-    g.fill();
-  }
-
-  /* Тело */
-  const body=g.createRadialGradient(x-20,y-15,5,x,y+15,65);
-  body.addColorStop(0,'#d9a77c');
-  body.addColorStop(1,'#805037');
-
-  g.fillStyle=body;
+  // Ayaklar
+  g.fillStyle='#e9b9c8';
   g.beginPath();
-  g.ellipse(x,y+18,43,48,0,0,Math.PI*2);
+  g.ellipse(179,690,15,9,0,0,Math.PI*2);
+  g.ellipse(221,690,15,9,0,0,Math.PI*2);
   g.fill();
 
-  /* Лапки */
-  g.fillStyle='#a96e4d';
+  // Kollar
+  g.strokeStyle='#eac0cc';
+  g.lineWidth=15;
+  g.lineCap='round';
+
   g.beginPath();
-  g.ellipse(x-38,y+35,19,13,-.5,0,Math.PI*2);
-  g.ellipse(x+38,y+35,19,13,.5,0,Math.PI*2);
-  g.fill();
-
-  /* Голова */
-  const head=g.createRadialGradient(x-16,y-91,3,x,y-78,52);
-  head.addColorStop(0,'#f0c69b');
-  head.addColorStop(1,'#9a6445');
-
-  g.fillStyle=head;
-  g.beginPath();
-  g.arc(x,y-78,47,0,Math.PI*2);
-  g.fill();
-
-  /* Мордашка */
-  g.fillStyle='#e9c3a0';
-  g.beginPath();
-  g.ellipse(x,y-62,25,19,0,0,Math.PI*2);
-  g.fill();
-
-  /* Глаза */
-  g.fillStyle='#21150f';
-  for(const dx of[-16,16]){
-    g.beginPath();
-    g.arc(x+dx,y-87,3.5,0,Math.PI*2);
-    g.fill();
-  }
-
-  /* Нос */
-  g.fillStyle='#3b211d';
-  g.beginPath();
-  g.ellipse(x,y-67,6,4.5,0,0,Math.PI*2);
-  g.fill();
-
-  /* Улыбка */
-  g.strokeStyle='#543126';
-  g.lineWidth=1.5;
-  g.beginPath();
-  g.moveTo(x,y-63);
-  g.quadraticCurveTo(x-5,y-55,x-10,y-60);
-  g.moveTo(x,y-63);
-  g.quadraticCurveTo(x+5,y-55,x+10,y-60);
+  g.moveTo(176,653);
+  g.quadraticCurveTo(151,642,132,655);
+  g.moveTo(224,653);
+  g.quadraticCurveTo(249,642,268,655);
   g.stroke();
 
-  /* Румянец */
-  g.fillStyle='#e99b91aa';
+  // Kulaklar
+  g.fillStyle='#eac0cc';
   g.beginPath();
-  g.arc(x-29,y-63,7,0,Math.PI*2);
-  g.arc(x+29,y-63,7,0,Math.PI*2);
+  g.arc(177,612,13,0,Math.PI*2);
+  g.arc(223,612,13,0,Math.PI*2);
   g.fill();
 
-  /* Открытка */
-  const cardX=x-76;
-  const cardY=y-15;
-  const cardW=152;
-  const cardH=54;
+  g.fillStyle='#d98da7';
+  g.beginPath();
+  g.arc(177,612,7,0,Math.PI*2);
+  g.arc(223,612,7,0,Math.PI*2);
+  g.fill();
 
-  g.save();
-  g.shadowColor='#ffd56b';
+  // Baş
+  g.fillStyle=fur;
+  g.beginPath();
+  g.arc(200,625,29,0,Math.PI*2);
+  g.fill();
+
+  // Yanaklar
+  g.fillStyle='#eaa1b5';
+  g.beginPath();
+  g.arc(183,632,5,0,Math.PI*2);
+  g.arc(217,632,5,0,Math.PI*2);
+  g.fill();
+
+  // Gözler
+  g.fillStyle='#533849';
+  g.beginPath();
+  g.arc(190,620,2.4,0,Math.PI*2);
+  g.arc(210,620,2.4,0,Math.PI*2);
+  g.fill();
+
+  // Burun ve ağız
+  g.fillStyle='#9d6077';
+  g.beginPath();
+  g.ellipse(200,629,5,3.5,0,0,Math.PI*2);
+  g.fill();
+
+  g.strokeStyle='#9d6077';
+  g.lineWidth=1.3;
+  g.beginPath();
+  g.moveTo(200,632);
+  g.lineTo(200,635);
+  g.quadraticCurveTo(195,639,192,635);
+  g.moveTo(200,635);
+  g.quadraticCurveTo(205,639,208,635);
+  g.stroke();
+
+  // Kart
+  g.shadowColor='#ffd98b';
   g.shadowBlur=18;
-
-  const cardGrad=g.createLinearGradient(cardX,cardY,cardX,cardY+cardH);
-  cardGrad.addColorStop(0,'#fff4d4');
-  cardGrad.addColorStop(1,'#e9c98d');
-
-  g.fillStyle=cardGrad;
-  g.beginPath();
-  g.roundRect(cardX,cardY,cardW,cardH,7);
-  g.fill();
-
-  g.strokeStyle='#b78b3e';
+  g.fillStyle='#fff0df';
+  g.strokeStyle='#d5a94f';
   g.lineWidth=2;
+
+  g.beginPath();
+  g.roundRect(115,643,170,43,9);
+  g.fill();
   g.stroke();
 
-  g.restore();
+  // Kartın iç süsleri
+  g.shadowBlur=0;
+  g.strokeStyle='#e7c58b';
+  g.lineWidth=1;
+  g.beginPath();
+  g.moveTo(124,649);
+  g.lineTo(276,649);
+  g.moveTo(124,680);
+  g.lineTo(276,680);
+  g.stroke();
 
-  /* Надпись */
-  g.save();
+  // Parlayan yazı
   g.textAlign='center';
   g.textBaseline='middle';
 
-  g.shadowColor='#ffb6d9';
+  g.font='italic bold 14px Georgia';
+  g.shadowColor='#f2a4c1';
   g.shadowBlur=15;
-  g.fillStyle='#a72c65';
-  g.font='bold 13px Georgia';
-  g.fillText('Для тебя,',x,cardY+18);
+  g.fillStyle='#a94770';
+  g.fillText('Для тебя,',200,659);
 
-  g.shadowColor='#ff4f9a';
-  g.shadowBlur=20;
-  g.fillStyle='#c32368';
-  g.font='bold 18px Georgia';
-  g.fillText('ROBIYA ♥',x,cardY+39);
+  g.font='bold 16px Georgia';
+  g.shadowColor='#e6b64e';
+  g.shadowBlur=18;
+  g.fillStyle='#9a672b';
+  g.fillText('ROBIYA ♥',200,675);
 
-  g.restore();
+  // Ayıcığın kartı tutan patileri
+  g.shadowBlur=0;
+  g.fillStyle='#eac0cc';
 
-  /* Лапки на открытке */
-  g.fillStyle='#b77a56';
   g.beginPath();
-  g.ellipse(cardX+5,cardY+18,11,8,-.4,0,Math.PI*2);
-  g.ellipse(cardX+cardW-5,cardY+18,11,8,.4,0,Math.PI*2);
+  g.ellipse(126,661,9,8,-.3,0,Math.PI*2);
+  g.ellipse(274,661,9,8,.3,0,Math.PI*2);
+  g.fill();
+
+  // Patilerde küçük pembe detaylar
+  g.fillStyle='#bd8094';
+  g.beginPath();
+  g.arc(126,661,2,0,Math.PI*2);
+  g.arc(274,661,2,0,Math.PI*2);
   g.fill();
 
   g.restore();
 }
 
-/* Светлячки */
-
+/* Ateş böcekleri */
 const flies=Array.from({length:45},()=>({
   x:rnd()*W,
   y:rnd()*H,
@@ -632,16 +602,13 @@ let done=false,pix=false;
 
 function makeMosaic(){
   const C=3;
-  const w=Math.ceil(W/C);
-  const h=Math.ceil(H/C);
-  const temp=document.createElement('canvas');
+  const w=Math.ceil(W/C),h=Math.ceil(H/C);
+  const t=document.createElement('canvas');
+  t.width=w;
+  t.height=h;
 
-  temp.width=w;
-  temp.height=h;
-
-  const q=temp.getContext('2d',{willReadFrequently:true});
+  const q=t.getContext('2d',{willReadFrequently:true});
   q.drawImage(layer,0,0,w,h);
-
   const d=q.getImageData(0,0,w,h).data;
 
   mosaic.width=W*S;
@@ -653,11 +620,12 @@ function makeMosaic(){
   m.textAlign='center';
   m.textBaseline='middle';
 
-  const txt=[...L.slice(0,9)
+  const text=[...L.slice(0,9)
     .map(x=>x[1])
     .filter(x=>!complex.test(x))
     .join('♥')
-    .replace(/ /g,'')];
+    .replace(/ /g,'')
+  ];
 
   let i=0;
 
@@ -672,7 +640,7 @@ function makeMosaic(){
       m.fillRect(x*C,y*C,C-.25,C-.25);
 
       m.fillStyle='rgba(255,255,255,.55)';
-      m.fillText(txt[i++%txt.length],x*C+C/2,y*C+C/2);
+      m.fillText(text[i++%text.length],x*C+C/2,y*C+C/2);
     }
   }
 }
@@ -709,10 +677,10 @@ function frame(t){
 
   g.drawImage(done&&pix?mosaic:layer,0,0,W,H);
 
-  /* Анимированный медвежонок */
-  drawBearCard(t);
+  // Ayıcık ve kart
+  drawBearCard();
 
-  /* Светлячки */
+  // Ateş böcekleri
   g.shadowColor='#ffd86b';
   g.shadowBlur=14;
 
@@ -720,7 +688,6 @@ function frame(t){
     const T=still?0:t/1000*f.v;
 
     g.fillStyle=`rgba(255,225,130,${.35+.6*Math.abs(Math.sin(f.a+T*2))})`;
-
     g.beginPath();
     g.arc(
       f.x+Math.sin(T+f.a)*16,
@@ -739,8 +706,7 @@ function frame(t){
 draw();
 requestAnimationFrame(frame);
 
-/* Интерфейс */
-
+/* Butonlar */
 const $=id=>document.getElementById(id);
 const list=$('list');
 const btn=$('langs');
@@ -751,7 +717,7 @@ list.innerHTML=L.map(([a,b])=>
 
 btn.onclick=()=>{
   btn.textContent=list.classList.toggle('on')
-    ?'Скрыть список'
+    ?'Скрыть языки'
     :'Показать языки';
 };
 
@@ -760,25 +726,8 @@ $('again').onclick=draw;
 $('px').onclick=()=>{
   pix=!pix;
   $('px').textContent=pix
-    ?'Пиксельный режим'
-    :'Гладкий режим';
-};
-
-const music=$('music');
-const musicBtn=$('musicBtn');
-
-musicBtn.onclick=async()=>{
-  if(music.paused){
-    try{
-      await music.play();
-      musicBtn.textContent='Выключить музыку';
-    }catch(e){
-      musicBtn.textContent='Нажмите ещё раз';
-    }
-  }else{
-    music.pause();
-    musicBtn.textContent='Включить музыку';
-  }
+    ?'Обычный режим'
+    :'Пиксельный режим';
 };
 </script>
 </body>
