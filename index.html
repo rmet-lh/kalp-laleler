@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Для тебя, ROBIYA ❤️</title>
-<meta name="description" content="Для тебя, ROBIYA. С любовью ❤️">
+<meta name="description" content="Для тебя, ROBIYA. Букет цветов с любовью.">
 
 <style>
 :root{
@@ -13,40 +13,27 @@
   --bg:#061026;
   --ink:#f6e7bd;
   --line:#c9a24b;
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)
 }
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden}
+html,body{margin:0;height:100%}
 body{
   background:var(--bg);
   color:var(--ink);
   font:15px Georgia,serif;
   display:flex;
   flex-direction:column;
-  align-items:center;
-  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+  align-items:center
 }
-canvas{
-  flex:1;
-  min-height:0;
-  width:100%;
-  object-fit:contain;
-}
+canvas{flex:1;min-height:0;width:100%;object-fit:contain}
 button{
   font:14px Georgia,serif;
   color:var(--ink);
-  background:rgba(6,16,38,.8);
+  background:none;
   border:1px solid var(--line);
   border-radius:20px;
-  padding:9px 13px;
-  margin:5px 3px;
-  cursor:pointer;
-}
-button:active{transform:scale(.96)}
-#bar{
-  position:relative;
-  z-index:3;
-  text-align:center;
-  padding-bottom:5px;
+  padding:8px 12px;
+  margin:6px 3px
 }
 #list{
   display:none;
@@ -54,32 +41,29 @@ button:active{transform:scale(.96)}
   inset:0;
   overflow:auto;
   background:var(--bg);
-  padding:30px 20px 80px;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 20px 80px;
   text-align:center;
   line-height:2;
-  z-index:5;
+  z-index:5
 }
 #list.on{display:block}
+#bar{position:relative;z-index:2}
 </style>
 </head>
-
 <body>
 
-<canvas id="c" role="img"
-aria-label="Букет тюльпанов в форме сердца и плюшевый мишка для ROBIYA">
-</canvas>
+<canvas id="c" role="img" aria-label="Букет тюльпанов в форме сердца и плюшевый мишка для ROBIYA"></canvas>
 
 <div id="list"></div>
 
 <div id="bar">
-  <button id="again">Нарисовать снова</button>
-  <button id="px">Пиксельный вид</button>
-  <button id="langs">Языки любви</button>
-  <button id="music">♫ Включить музыку</button>
-  <input id="musicFile" type="file" accept="audio/*" hidden>
+  <button id="again">Перерисовать</button>
+  <button id="px">Пиксельный режим</button>
+  <button id="langs">Показать языки</button>
+  <button id="musicBtn">Включить музыку ♫</button>
 </div>
 
-<audio id="audio" loop></audio>
+<audio id="music" src="music.mp3" loop preload="none"></audio>
 
 <script>
 const L=`Türkçe|Seni seviyorum
@@ -148,6 +132,22 @@ Esperanto|Mi amas vin
 Hawaiʻi|Aloha wau iā ʻoe`
 .split('\n').map(x=>x.split('|'));
 
+const languageNamesRU = [
+"Турецкий","Узбекский","Английский","Французский","Испанский",
+"Немецкий","Итальянский","Португальский","Русский","Японский",
+"Китайский","Корейский","Арабский","Персидский","Иврит",
+"Хинди","Урду","Бенгальский","Пенджабский","Тамильский",
+"Телугу","Тайский","Вьетнамский","Индонезийский","Малайский",
+"Тагальский","Нидерландский","Шведский","Норвежский","Финский",
+"Исландский","Польский","Чешский","Словацкий","Венгерский",
+"Румынский","Болгарский","Сербский","Хорватский","Словенский",
+"Украинский","Белорусский","Греческий","Албанский","Литовский",
+"Латышский","Эстонский","Азербайджанский","Казахский","Киргизский",
+"Таджикский","Туркменский","Татарский","Грузинский","Армянский",
+"Суахили","Африкаанс","Ирландский","Валлийский","Каталанский",
+"Баскский","Латинский","Эсперанто","Гавайский"
+];
+
 const c=document.getElementById('c');
 const g=c.getContext('2d');
 const W=400,H=700,S=3.5;
@@ -159,12 +159,7 @@ c.width=layer.width=W*S;
 c.height=layer.height=H*S;
 
 let ops=[],n=0,k=0,seed=7;
-
-const rnd=()=>(
-  seed=(seed*16807)%2147483647,
-  seed/2147483647
-);
-
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const next=()=>L[k++%L.length][1];
 const complex=/[\u0590-\u08ff\u0900-\u0e7f]/;
 
@@ -177,10 +172,11 @@ function put(t,x,y,a,col,size){
     o.font=`bold ${size}px Menlo,monospace`;
     o.textBaseline='middle';
     o.fillText(t,0,0);
-    o.restore();
+    o.restore()
   });
 }
 
+/* Bir eğri boyunca yazı */
 function along(f,col,size){
   let len=0,p=f(0);
   const pts=[[...p,0]];
@@ -189,21 +185,19 @@ function along(f,col,size){
     const q=f(i/60);
     len+=Math.hypot(q[0]-p[0],q[1]-p[1]);
     pts.push([...q,len]);
-    p=q;
+    p=q
   }
 
   const at=d=>{
     let i=1;
     while(i<60&&pts[i][2]<d)i++;
-
     const a=pts[i-1],b=pts[i];
     const t=(d-a[2])/(b[2]-a[2]||1);
-
     return[
       a[0]+(b[0]-a[0])*t,
       a[1]+(b[1]-a[1])*t,
       Math.atan2(b[1]-a[1],b[0]-a[0])
-    ];
+    ]
   };
 
   o.font=`bold ${size}px Menlo,monospace`;
@@ -216,14 +210,23 @@ function along(f,col,size){
     for(const u of units){
       const w=o.measureText(u).width;
       if(d+w/2>len)return;
-
       const[x,y,a]=at(d);
       put(u,x,y,a,col,size);
-      d+=w;
+      d+=w
     }
   }
 }
 
+function blob(x,y,rx,ry,col){
+  ops.push(()=>{
+    o.fillStyle=col;
+    o.beginPath();
+    o.ellipse(x,y,rx,ry,0,0,7);
+    o.fill()
+  });
+}
+
+/* Boyalı şekiller */
 function shape(path,fill,edge,lines,col,size){
   ops.push(()=>{
     o.save();
@@ -234,20 +237,19 @@ function shape(path,fill,edge,lines,col,size){
     path(o);
     o.fill();
     o.shadowBlur=0;
-    o.clip();
+    o.clip()
   });
 
   lines.forEach(f=>along(f,col,size));
 
   ops.push(()=>{
     o.restore();
-
     if(edge){
       o.strokeStyle=edge;
       o.lineWidth=1.1;
       o.beginPath();
       path(o);
-      o.stroke();
+      o.stroke()
     }
   });
 }
@@ -255,7 +257,7 @@ function shape(path,fill,edge,lines,col,size){
 const grad=(x0,y0,x1,y1,...cs)=>o=>{
   const q=o.createLinearGradient(x0,y0,x1,y1);
   cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));
-  return q;
+  return q
 };
 
 const bez=(p,q,r,z)=>s=>[0,1].map(i=>
@@ -267,7 +269,6 @@ const bez=(p,q,r,z)=>s=>[0,1].map(i=>
 
 function leaf(x,y,a,len,w,light){
   const c=Math.cos(a),d=Math.sin(a);
-
   const P=(u,v)=>[
     x+c*u*len-d*v*w,
     y+d*u*len+c*v*w
@@ -278,14 +279,14 @@ function leaf(x,y,a,len,w,light){
     return P(
       u,
       m*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.9)*(i%2?1:.87)+.25*u*u
-    );
+    )
   });
 
   const L1=side(1),L2=side(-1).reverse();
 
   const path=o=>{
     [...L1,...L2].forEach(p=>o.lineTo(...p));
-    o.closePath();
+    o.closePath()
   };
 
   const tip=P(1,.25);
@@ -316,10 +317,10 @@ function leaf(x,y,a,len,w,light){
         o.quadraticCurveTo(
           ...P(u+.1,m*.3+.25*u*u),
           ...P(u+.18,m*.65*Math.sin(Math.PI*u)+.25*u*u)
-        );
+        )
       }
     }
-    o.stroke();
+    o.stroke()
   });
 }
 
@@ -344,7 +345,7 @@ function tulip(x,y,r,pink){
       o=>{
         for(let i=0;i<=16;i++)o.lineTo(...L(i/16));
         for(let i=16;i>=0;i--)o.lineTo(...R(i/16));
-        o.closePath();
+        o.closePath()
       },
       grad(...P(dx,.85),...P(dx,tip),...tone),
       pink?'#ffc2dfbb':'#fffc',
@@ -353,16 +354,15 @@ function tulip(x,y,r,pink){
         return[
           a[0]+(b[0]-a[0])*k,
           a[1]+(b[1]-a[1])*k
-        ];
+        ]
       }),
       pink?'#ffd9ebcc':'#6d4a78cc',
       3.7
-    );
+    )
   }
 }
 
-/* СЕРДЦЕ И БУКЕТ — ОРИГИНАЛЬНЫЙ ДИЗАЙН */
-
+/* Kalp şekli */
 const heart=(t,k)=>[
   200+k*9.6*16*Math.sin(t)**3,
   218-k*9.6*(
@@ -377,7 +377,7 @@ const spots=[];
 
 [[1,18],[.66,11],[.33,6]].forEach(([k,num])=>{
   for(let i=0;i<num;i++)
-    spots.push([...heart((i+.5)/num*6.283,k),k>.9||k<.4]);
+    spots.push([...heart((i+.5)/num*6.283,k),k>.9||k<.4])
 });
 
 spots.push([200,205,false]);
@@ -397,8 +397,7 @@ for(const [x,y,a] of [
 for(const [x,y,pink] of spots)
   tulip(x,y,24,pink);
 
-/* СИНЯЯ ЛЕНТА */
-
+/* Lacivert kurdele */
 for(const m of[-1,1]){
   const X=v=>200+m*v;
 
@@ -408,7 +407,7 @@ for(const m of[-1,1]){
       o.quadraticCurveTo(X(45),375,X(-14),368);
       o.lineTo(X(-10),465);
       o.lineTo(X(22),465);
-      o.closePath();
+      o.closePath()
     },
     grad(X(125),300,X(0),465,'#31508f','#1a2c57','#0d1833'),
     '#c9a24b',
@@ -424,7 +423,7 @@ for(const m of[-1,1]){
     o=>{
       o.moveTo(200,455);
       o.bezierCurveTo(X(50),405,X(105),430,X(78),465);
-      o.bezierCurveTo(X(65),488,X(30),475,200,462);
+      o.bezierCurveTo(X(65),488,X(30),475,200,462)
     },
     grad(X(0),420,X(90),480,'#f7dc8c','#a67c24','#e9c766'),
     '#fff0b8',
@@ -440,7 +439,7 @@ for(const m of[-1,1]){
       o.lineTo(X(46),567);
       o.lineTo(X(60),576);
       o.quadraticCurveTo(X(52),500,X(10),455);
-      o.closePath();
+      o.closePath()
     },
     grad(200,455,X(60),580,'#f7dc8c','#a67c24'),
     '#fff0b8',
@@ -464,8 +463,7 @@ shape(
   3.8
 );
 
-/* МИШКА И КАРТОЧКА ДЛЯ ROBIYA */
-
+/* Ayıcık ve parlayan kart */
 function drawBearCard(){
   g.save();
 
@@ -475,21 +473,21 @@ function drawBearCard(){
   fur.addColorStop(1,'#c88b9e');
 
   g.fillStyle=fur;
+
   g.beginPath();
   g.ellipse(200,666,36,36,0,0,Math.PI*2);
   g.fill();
 
-  // Лапки
   g.fillStyle='#e9b9c8';
   g.beginPath();
   g.ellipse(179,690,15,9,0,0,Math.PI*2);
   g.ellipse(221,690,15,9,0,0,Math.PI*2);
   g.fill();
 
-  // Руки
   g.strokeStyle='#eac0cc';
   g.lineWidth=15;
   g.lineCap='round';
+
   g.beginPath();
   g.moveTo(176,653);
   g.quadraticCurveTo(151,642,132,655);
@@ -497,7 +495,6 @@ function drawBearCard(){
   g.quadraticCurveTo(249,642,268,655);
   g.stroke();
 
-  // Ушки
   g.fillStyle='#eac0cc';
   g.beginPath();
   g.arc(177,612,13,0,Math.PI*2);
@@ -510,33 +507,28 @@ function drawBearCard(){
   g.arc(223,612,7,0,Math.PI*2);
   g.fill();
 
-  // Голова
   g.fillStyle=fur;
   g.beginPath();
   g.arc(200,625,29,0,Math.PI*2);
   g.fill();
 
-  // Щёчки
   g.fillStyle='#eaa1b5';
   g.beginPath();
   g.arc(183,632,5,0,Math.PI*2);
   g.arc(217,632,5,0,Math.PI*2);
   g.fill();
 
-  // Глазки
   g.fillStyle='#533849';
   g.beginPath();
   g.arc(190,620,2.4,0,Math.PI*2);
   g.arc(210,620,2.4,0,Math.PI*2);
   g.fill();
 
-  // Носик
   g.fillStyle='#9d6077';
   g.beginPath();
   g.ellipse(200,629,5,3.5,0,0,Math.PI*2);
   g.fill();
 
-  // Улыбка
   g.strokeStyle='#9d6077';
   g.lineWidth=1.3;
   g.beginPath();
@@ -547,7 +539,7 @@ function drawBearCard(){
   g.quadraticCurveTo(205,639,208,635);
   g.stroke();
 
-  // Карточка
+  // Открытка
   g.shadowColor='#ffd98b';
   g.shadowBlur=18;
   g.fillStyle='#fff0df';
@@ -559,7 +551,6 @@ function drawBearCard(){
   g.fill();
   g.stroke();
 
-  // Украшения карточки
   g.shadowBlur=0;
   g.strokeStyle='#e7c58b';
   g.lineWidth=1;
@@ -586,9 +577,10 @@ function drawBearCard(){
   g.fillStyle='#9a672b';
   g.fillText('ROBIYA ♥',200,675);
 
-  // Лапки на карточке
+  // Лапки
   g.shadowBlur=0;
   g.fillStyle='#eac0cc';
+
   g.beginPath();
   g.ellipse(126,661,9,8,-.3,0,Math.PI*2);
   g.ellipse(274,661,9,8,.3,0,Math.PI*2);
@@ -603,8 +595,7 @@ function drawBearCard(){
   g.restore();
 }
 
-/* СВЕТЛЯЧКИ */
-
+/* Светлячки */
 const flies=Array.from({length:45},()=>({
   x:rnd()*W,
   y:rnd()*H,
@@ -706,7 +697,9 @@ function frame(t){
     g.arc(
       f.x+Math.sin(T+f.a)*16,
       f.y+Math.cos(T*.7+f.a)*12,
-      1.7,0,7
+      1.7,
+      0,
+      7
     );
     g.fill();
   }
@@ -718,20 +711,19 @@ function frame(t){
 draw();
 requestAnimationFrame(frame);
 
-/* КНОПКИ */
-
+/* Кнопки */
 const $=id=>document.getElementById(id);
 const list=$('list');
 const btn=$('langs');
 
-list.innerHTML=L.map(([a,b])=>
-  `<div>${a}: <b dir="auto">${b}</b></div>`
+list.innerHTML=L.map(([a,b],i)=>
+  `<div>${languageNamesRU[i] || a}: <b dir="auto">${b}</b></div>`
 ).join('');
 
 btn.onclick=()=>{
   btn.textContent=list.classList.toggle('on')
     ?'Скрыть языки'
-    :'Языки любви';
+    :'Показать языки';
 };
 
 $('again').onclick=draw;
@@ -739,65 +731,35 @@ $('again').onclick=draw;
 $('px').onclick=()=>{
   pix=!pix;
   $('px').textContent=pix
-    ?'Обычный вид'
-    :'Пиксельный вид';
+    ?'Плавный режим'
+    :'Пиксельный режим';
 };
 
-/* МУЗЫКА — ОДНА КНОПКА */
+/* Музыка: одно нажатие — включить,
+   следующее нажатие — остановить */
 
-const musicButton=$('music');
-const musicFile=$('musicFile');
-const audio=$('audio');
+const music=$('music');
+const musicBtn=$('musicBtn');
 
-let musicReady=false;
-let currentURL=null;
-
-musicButton.onclick=async()=>{
-  if(!musicReady){
-    musicFile.click();
-    return;
-  }
-
-  if(audio.paused){
+musicBtn.onclick=async()=>{
+  if(music.paused){
     try{
-      await audio.play();
-      musicButton.textContent='♫ Остановить музыку';
-    }catch(e){
-      musicButton.textContent='♫ Включить музыку';
+      await music.play();
+      musicBtn.textContent='Выключить музыку ♫';
+    }catch(error){
+      musicBtn.textContent='Файл music.mp3 не найден';
     }
   }else{
-    audio.pause();
-    musicButton.textContent='♫ Продолжить музыку';
+    music.pause();
+    music.currentTime=0;
+    musicBtn.textContent='Включить музыку ♫';
   }
 };
 
-musicFile.onchange=async()=>{
-  const file=musicFile.files[0];
-  if(!file)return;
-
-  if(currentURL)URL.revokeObjectURL(currentURL);
-
-  currentURL=URL.createObjectURL(file);
-  audio.src=currentURL;
-  musicReady=true;
-
-  try{
-    await audio.play();
-    musicButton.textContent='♫ Остановить музыку';
-  }catch(e){
-    musicButton.textContent='♫ Включить музыку';
-  }
+music.onended=()=>{
+  musicBtn.textContent='Включить музыку ♫';
 };
-
-audio.onplay=()=>{
-  musicButton.textContent='♫ Остановить музыку';
-};
-
-audio.onpause=()=>{
-  if(musicReady)
-    musicButton.textContent='♫ Продолжить музыку';
-};
-
 </script>
 </body>
 </html>
+
